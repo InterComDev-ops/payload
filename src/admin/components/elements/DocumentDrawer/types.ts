@@ -4,10 +4,10 @@ import { SanitizedCollectionConfig } from '../../../../collections/config/types'
 export type DocumentDrawerProps = {
   collectionSlug: string
   id?: string
-  onSave?: (args: {
+  onSave?: (json: {
     doc: Record<string, any>
+    message: string
     collectionConfig: SanitizedCollectionConfig
-    message: string,
   }) => void
   customHeader?: React.ReactNode
   drawerSlug?: string
@@ -19,6 +19,7 @@ export type DocumentTogglerProps = HTMLAttributes<HTMLButtonElement> & {
   drawerSlug?: string
   id?: string
   collectionSlug: string
+  disabled?: boolean
 }
 
 export type UseDocumentDrawer = (args: {
@@ -32,5 +33,7 @@ export type UseDocumentDrawer = (args: {
     drawerDepth: number
     isDrawerOpen: boolean
     toggleDrawer: () => void
+    closeDrawer: () => void
+    openDrawer: () => void
   }
 ]
