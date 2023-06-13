@@ -33,7 +33,6 @@ export async function find<T = unknown>(
     leanWithId: true,
     useEstimatedCount,
     pagination,
-    useCustomCountFn: pagination ? undefined : () => Promise.resolve(1),
     options: {
       // limit must also be set here, it's ignored when pagination is false
       limit,
