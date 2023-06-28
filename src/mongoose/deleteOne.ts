@@ -1,24 +1,26 @@
 import type { MongooseAdapter } from '.';
-import type { DeleteOneArgs } from '../database/types';
+import type { DeleteOne } from '../database/types';
+import type { Document } from '../types';
 import sanitizeInternalFields from '../utilities/sanitizeInternalFields';
-import { Document } from '../types';
 
-export async function deleteOne<T = unknown>(
-  this: MongooseAdapter,
-  { collection, id }: DeleteOneArgs,
-): Promise<T> {
+export const deleteOne: DeleteOne = async function deleteOne(this: MongooseAdapter,
+  { collection, where }) {
   const Model = this.collections[collection];
 
-  const doc = await Model.findOneAndDelete({ _id: id });
+  const query = await Model.buildQuery({
+    payload: this.payload,
+    where,
+  });
 
-  let result: Document = doc.toJSON({ virtuals: true });
+
+  const doc = await Model.findOneAndDelete(query).lean();
+
+  let result: Document = JSON.parse(JSON.stringify(doc));
 
   // custom id type reset
   result.id = result._id;
-  result = JSON.stringify(result);
-  result = JSON.parse(result);
   result = sanitizeInternalFields(result);
 
 
   return result;
-}
+};
