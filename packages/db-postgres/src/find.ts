@@ -4,6 +4,8 @@ import type { Find } from 'payload/dist/database/types';
 import type { PayloadRequest } from 'payload/dist/express/types';
 import type { SanitizedCollectionConfig } from 'payload/dist/collections/config/types';
 import buildQuery from './queries/buildQuery';
+import { buildFindManyArgs } from './find/buildFindManyArgs';
+import { transform } from './transform/read';
 
 export const find: Find = async function find({
   collection,
@@ -19,6 +21,7 @@ export const find: Find = async function find({
   const tableName = toSnakeCase(collection);
   const table = this.tables[tableName];
   const limit = typeof limitArg === 'number' ? limitArg : collectionConfig.admin.pagination.defaultLimit;
+  // TODO: use sort
   const sort = typeof sortArg === 'string' ? sortArg : collectionConfig.defaultSort;
   let totalDocs;
   let totalPages;
@@ -42,11 +45,26 @@ export const find: Find = async function find({
     pagingCounter = ((page - 1) * limit) + 1;
   }
 
-  const docs = await this.db.select()
-    .from(table)
-    .limit(limit === 0 ? undefined : limit)
-    .offset((page - 1) * limit)
-    .where(query);
+  const findManyArgs = buildFindManyArgs({
+    adapter: this,
+    depth: 0,
+    fields: collectionConfig.fields,
+    tableName,
+  });
+
+  findManyArgs.limit = limit === 0 ? undefined : limit;
+  findManyArgs.offset = (page - 1) * limit;
+  findManyArgs.where = query;
+
+  const rawDocs = await this.db.query[tableName].findMany(findManyArgs);
+
+  const docs = rawDocs.map((data) => {
+    return transform({
+      config: this.payload.config,
+      data,
+      fields: collectionConfig.fields,
+    });
+  });
 
   return {
     docs, // : T[]
