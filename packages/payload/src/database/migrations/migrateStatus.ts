@@ -13,14 +13,7 @@ export async function migrateStatus(this: DatabaseAdapter): Promise<void> {
     msg: `Found ${migrationFiles.length} migration files.`,
   })
 
-  // TODO: check if migrations table exists
-  const exists = false
-
-  let existingMigrations = []
-
-  if (exists) {
-    ;({ existingMigrations } = await getMigrations({ payload }))
-  }
+  const { existingMigrations } = await getMigrations({ payload })
 
   if (!migrationFiles.length) {
     payload.logger.info({ msg: 'No migrations found.' })
