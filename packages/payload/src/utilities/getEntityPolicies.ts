@@ -33,10 +33,7 @@ type CreateAccessPromise = (args: {
 export async function getEntityPolicies<T extends Args>(args: T): Promise<ReturnType<T>> {
   const { id, entity, operations, req, type } = args
   const isLoggedIn = !!req.user
-  // ---- ---- ---- ---- ---- ---- ---- ---- ----
-  // `policies` and `promises` get mutated in
-  // the functions below, and return in the end
-  // ---- ---- ---- ---- ---- ---- ---- ---- ----
+
   const policies = {
     fields: {},
   } as ReturnType<T>
