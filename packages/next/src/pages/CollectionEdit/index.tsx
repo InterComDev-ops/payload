@@ -4,7 +4,7 @@ import { initPage } from '../../utilities/initPage'
 import {
   EditDepthProvider,
   RenderCustomComponent,
-  DefaultEdit,
+  DefaultEditView,
   DefaultEditViewProps,
   findLocaleFromCode,
   fieldTypes,
@@ -45,6 +45,7 @@ export const CollectionEdit = async ({
   if (collectionConfig) {
     const {
       admin: { components: { views: { Edit: CustomEdit } = {} } = {} },
+      fields,
     } = collectionConfig
 
     let data: TypeWithID & Record<string, unknown>
@@ -67,7 +68,7 @@ export const CollectionEdit = async ({
 
     const collectionPermissions = permissions?.collections?.[collectionSlug]
 
-    const fieldSchema = formatFields(collectionConfig, isEditing)
+    const fieldSchema = formatFields(fields, isEditing)
 
     let preferencesKey: string
 
@@ -92,7 +93,7 @@ export const CollectionEdit = async ({
 
     const state = await buildStateFromSchema({
       id,
-      config: collectionConfig,
+      config,
       data: data || {},
       fieldSchema,
       locale,
@@ -125,13 +126,12 @@ export const CollectionEdit = async ({
       hasSavePermission:
         (isEditing && collectionPermissions?.update?.permission) ||
         (!isEditing && collectionPermissions?.create?.permission),
-      internalState: state,
+      initialState: state,
       isEditing,
       permissions: collectionPermissions,
       updatedAt: data?.updatedAt.toString(),
       user,
       onSave: () => {},
-      isLoading: false,
     }
 
     return (
@@ -141,7 +141,7 @@ export const CollectionEdit = async ({
           <FormQueryParamsProvider formQueryParams={formQueryParams}>
             <RenderCustomComponent
               CustomComponent={typeof CustomEdit === 'function' ? CustomEdit : undefined}
-              DefaultComponent={DefaultEdit}
+              DefaultComponent={DefaultEditView}
               componentProps={componentProps}
             />
           </FormQueryParamsProvider>
