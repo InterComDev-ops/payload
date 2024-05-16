@@ -1,5 +1,7 @@
 import React, { Fragment } from 'react'
-import { Page } from '../../payload-types'
+
+import type { Page } from '../../payload-types'
+
 import { toKebabCase } from '../../utilities/toKebabCase'
 import { VerticalPadding } from '../VerticalPadding'
 import { FormBlock } from './Form'
@@ -10,7 +12,7 @@ const blockComponents = {
 
 const Blocks: React.FC<{
   blocks: Page['layout']
-}> = props => {
+}> = (props) => {
   const { blocks } = props
 
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
@@ -23,16 +25,16 @@ const Blocks: React.FC<{
 
           const isFormBlock = blockType === 'formBlock'
           {
-            /*@ts-ignore*/
+            /*@ts-expect-error*/
           }
-          const formID: string = isFormBlock && form && form.id
+          const formID: string = isFormBlock && form && (typeof form === 'string' ? form : form.id)
 
           if (blockType && blockType in blockComponents) {
             const Block = blockComponents[blockType]
 
             return (
-              <VerticalPadding key={isFormBlock ? formID : index} top="small" bottom="small">
-                {/*@ts-ignore*/}
+              <VerticalPadding bottom="small" key={isFormBlock ? formID : index} top="small">
+                {/*@ts-expect-error*/}
                 <Block id={toKebabCase(blockName)} {...block} />
               </VerticalPadding>
             )
