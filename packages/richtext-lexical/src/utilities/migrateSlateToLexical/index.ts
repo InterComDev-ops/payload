@@ -1,6 +1,6 @@
 import type { CollectionConfig, Field, GlobalConfig, Payload } from 'payload'
 
-import { migrateDocumentFields } from './recurse.js'
+import { migrateDocumentFieldsRecursively } from './migrateDocumentFieldsRecursively.js'
 
 /**
  * This goes through every single collection and field in the payload config, and migrates its data from Slate to Lexical. This does not support sub-fields within slate.
@@ -156,7 +156,7 @@ function migrateDocument({
   document: Record<string, unknown>
   fields: Field[]
 }): boolean {
-  return !!migrateDocumentFields({
+  return !!migrateDocumentFieldsRecursively({
     data: document,
     fields,
     found: 0,
