@@ -6,32 +6,22 @@
     "parser": {
       "syntax": "typescript",
       "tsx": true,
-      "dts": true,
+      "dts": true
     },
     "transform": {
       "react": {
         "runtime": "automatic",
         "pragmaFrag": "React.Fragment",
         "throwIfNamespace": true,
-        "development": false,
-        "useBuiltins": true,
-      },
+        "development": true,
+        "useBuiltins": true
+      }
     },
     "keepClassNames": true,
-    "preserveAllComments": true,
-    "experimental": {
-      "plugins": [
-        [
-          "swc-plugin-transform-remove-imports",
-          {
-            "test": "\\.(scss)$",
-          },
-        ],
-      ],
-    },
+    "preserveAllComments": true
   },
   "module": {
-    "type": "es6",
+    "type": "es6"
   },
-  "minify": false,
+  "minify": false
 }
